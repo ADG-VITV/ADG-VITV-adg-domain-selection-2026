@@ -75,7 +75,7 @@ export default function NavBar() {
         <Image w="4rem" src={"/ADG.jpg"} borderRadius="10px" alt="Logo"/>
       </Link>
       <Heading ml="1rem" bgGradient="linear(to-r, cyan.400, purple.500)"
-        bgClip="text">{`ADG Domain Selections '26`}</Heading>
+        bgClip="text">{`ADG Domain Selections '27`}</Heading>
       <Flex
         p="0.5rem"
         _hover={{ bg: "brand.blackAlpha", transition: "all 100ms" }}
