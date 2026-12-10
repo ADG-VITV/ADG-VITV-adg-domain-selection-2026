@@ -1,12 +1,9 @@
 "use client";
 
 import {
-  Button,
   Flex,
   Heading,
-  Link,
   Box,
-  Text,
   useColorModeValue,
 } from "@chakra-ui/react";
 import { UserAuth } from "../context/AuthContext";
@@ -19,10 +16,10 @@ import { getSubmittedTechnicalDomains, getSubmittedManagementDomains } from "@/l
 import { User } from "firebase/auth";
 import useCheckTest from "../hooks/useCheckTest";
 import { motion, AnimatePresence } from "framer-motion";
-import { FaHtml5, FaApple, FaAndroid, FaPython } from "react-icons/fa";
+import { FaHtml5, FaPython } from "react-icons/fa";
 import { GiArtificialIntelligence } from "react-icons/gi";
-import { SiSolidity, SiFigma } from "react-icons/si";
-import { MdEdit, MdAttachMoney, MdEvent, MdManageAccounts, MdCampaign, MdAnimation } from "react-icons/md";
+import { SiFigma } from "react-icons/si";
+import { MdManageAccounts, MdAnimation } from "react-icons/md";
 import { DomainCard, DomainInfo } from "../components/DomainCard";
 import Footer from "../components/Footer";
 
@@ -78,12 +75,6 @@ export default function Dashboard() {
       color: "linear(to-r, #f7b42c, #fc575e)",
     },
     {
-      icon: FaApple,
-      label: "iOS" as Domain,
-      tech: "Swift, SwiftUI",
-      color: "linear(to-r, #ffffff, #ffffff)",
-    },
-    {
       icon: FaPython,
       label: "Python" as Domain,
       tech: "FastAPI, Flask",
@@ -96,12 +87,6 @@ export default function Dashboard() {
       color: "linear(to-r, #ff7e5f, #feb47b)",
     },
     {
-      icon: SiSolidity,
-      label: "Blockchain" as Domain,
-      tech: "Solidity, Web3",
-      color: "linear(to-r, #8e2de2, #4a00e0)",
-    },
-    {
       icon: SiFigma,
       label: "Design" as Domain,
       tech: "UI/UX, Figma",
@@ -109,7 +94,7 @@ export default function Dashboard() {
     },
     {
       icon: MdAnimation,
-      label: "Motion Graphics" as Domain,
+      label: "Video Editing" as Domain,
       tech: "Animation, Video Editing",
       color: "linear(to-r, #6a11cb, #2575fc)",
     },
@@ -121,12 +106,6 @@ export default function Dashboard() {
       label: "Management" as Domain,
       tech: "Finance, Editorial, Events",
       color: "linear(to-r, #ff6b6b, #ff8e8e)",
-    },
-    {
-      icon: MdCampaign,
-      label: "PnM" as Domain,
-      tech: "Publicity, Marketing, Social Media",
-      color: "linear(to-r, #4ecdc4, #45b7af)",
     },
   ];
 
@@ -150,18 +129,28 @@ export default function Dashboard() {
     >
       <NavBar />
 
-      <Box position="relative" zIndex="1" px="8" py="12">
+      <Box
+        position="relative"
+        zIndex="1"
+        w="full"
+        maxW="1440px"
+        mx="auto"
+        px={{ base: "4", md: "8" }}
+        py={{ base: "8", md: "12" }}
+      >
         <MotionBox
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          mb="16"
+          mb={{ base: "12", md: "16" }}
         >
           <Heading
             color={headingColor}
-            fontSize={{ base: "4xl", md: "5xl" }}
+            fontSize={{ base: "2xl", sm: "3xl", md: "4xl" }}
             fontWeight="bold"
-            mb="8"
+            mb="6"
+            textAlign="center"
+            lineHeight="short"
             bgGradient="linear(to-r, #fff, #a8b2d1)"
             bgClip="text"
           >
@@ -171,20 +160,20 @@ export default function Dashboard() {
           <Flex
             gap="6"
             flexWrap="wrap"
-            justifyContent={{ base: "center", md: "flex-start" }}
+            justifyContent="center"
           >
             <AnimatePresence>
               {domains.map((domain, index) => (
                 <DomainCard
                   key={index}
                   {...domain}
-                  
                   index={index}
                   isGrayed={domainsToBeGrayed.includes(
                     toLowerCaseLabel(domain.label)
                   )}
                   setHovered={setHoveredDomain}
-                  isHovered={hoveredDomain === domain.label} />
+                  isHovered={hoveredDomain === domain.label}
+                />
               ))}
             </AnimatePresence>
           </Flex>
@@ -194,13 +183,15 @@ export default function Dashboard() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          mb="16"
+          mb={{ base: "12", md: "16" }}
         >
           <Heading
             color={headingColor}
-            fontSize={{ base: "4xl", md: "5xl" }}
+            fontSize={{ base: "2xl", sm: "3xl", md: "4xl" }}
             fontWeight="bold"
-            mb="8"
+            mb="6"
+            textAlign="center"
+            lineHeight="short"
             bgGradient="linear(to-r, #fff, #a8b2d1)"
             bgClip="text"
           >
@@ -209,24 +200,20 @@ export default function Dashboard() {
           <Flex
             gap="6"
             flexWrap="wrap"
-            justifyContent={{ base: "center", md: "flex-start" }}
+            justifyContent="center"
           >
             <AnimatePresence>
               {marketingDomain.map((domain, index) => (
-                <>
-                  <DomainCard
-                    key={index}
-                    {...domain}
-                    index={index}
-                    isGrayed={domainsToBeGrayed.includes(
-                      toLowerCaseLabel(domain.label)
-                    )}
-                    setHovered={setHoveredDomain}
-                    isHovered={hoveredDomain === domain.label} />
-                  <p className="text-white">
-                    {domainsToBeGrayed.includes(domain.label)}
-                  </p>
-                </>
+                <DomainCard
+                  key={domain.label}
+                  {...domain}
+                  index={index}
+                  isGrayed={domainsToBeGrayed.includes(
+                    toLowerCaseLabel(domain.label)
+                  )}
+                  setHovered={setHoveredDomain}
+                  isHovered={hoveredDomain === domain.label}
+                />
               ))}
             </AnimatePresence>
           </Flex>

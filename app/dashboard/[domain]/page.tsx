@@ -66,11 +66,11 @@ export default function DomainPage({ params }: { params: { domain: string } }) {
     .replace(/\s+/g, "_") as Domain;
 
 
-  const managementDomains = new Set(["management", "pnm"]);
-  const technicalDomains = new Set(["python", "blockchain", "ios", "ml", "web", "design", "motion_graphics"]);
+  const managementDomains = new Set(["management"]);
+  const technicalDomains = new Set(["python", "ml", "web", "design", "video_editing"]);
 
   const domainToPlatform = (domain: string) => {
-    if (domain === "ios" || domain === "python") {
+    if (domain === "python") {
       return "Google Drive or GitHub";
     }
     return managementDomains.has(domain) ? "Google Drive" : "GitHub";
@@ -161,7 +161,6 @@ export default function DomainPage({ params }: { params: { domain: string } }) {
     setSubmitLoading(true);
 
     try {
-      // ✅ IMPORTANT: check result
       const success = await submitAssignmentLink(user, domain, assignmentLink);
 
       if (!success) {
@@ -275,9 +274,12 @@ export default function DomainPage({ params }: { params: { domain: string } }) {
       />
 
       <MotionFlex
-        direction={["column", "column", "row"]}
-        p={[4, 6, 8]}
-        gap={8}
+        direction={{ base: "column", lg: "row" }}
+        align="stretch"
+        w="full"
+        px={{ base: 4, sm: 6, lg: 8 }}
+        py={{ base: 4, lg: 8 }}
+        gap={{ base: 4, lg: 8 }}
         maxW="1400px"
         mx="auto"
         initial={{ opacity: 0, y: 20 }}
@@ -288,11 +290,14 @@ export default function DomainPage({ params }: { params: { domain: string } }) {
       >
         {/* Left Section - Submission Form */}
         <VStack
-          flex="1"
+          flex={{ base: "none", lg: "1" }}
+          w="full"
+          minW={0}
           spacing={6}
           align="stretch"
           bg="rgba(13, 16, 27, 0.8)"
           p={8}
+          pt={3}
           borderRadius="2xl"
           border="1px solid"
           borderColor="whiteAlpha.200"
@@ -314,7 +319,7 @@ export default function DomainPage({ params }: { params: { domain: string } }) {
             zIndex="0"
           />
 
-          <Flex align="center" gap={3}>
+          <Flex align="center" gap={3} flexWrap="wrap">
             <Badge
               colorScheme={managementDomains.has(domain) ? "green" : "purple"}
               px={3}
@@ -324,7 +329,7 @@ export default function DomainPage({ params }: { params: { domain: string } }) {
             >
               {managementDomains.has(domain) ? "Management" : "Technical"}
             </Badge>
-            <Heading color="white" size="lg" fontWeight="bold">
+            <Heading color="white" size="lg" fontWeight="bold" minW={0}>
               {domainToName[domain]} Task
             </Heading>
           </Flex>
@@ -408,7 +413,10 @@ export default function DomainPage({ params }: { params: { domain: string } }) {
 
         {/* Right Section - Task Description */}
         <Box
-          flex="1.2"
+          flex={{ base: "none", lg: "1.2" }}
+          w="full"
+          minW={0}
+          minH="650px"
           bg="rgba(13, 16, 27, 0.8)"
           borderRadius="2xl"
           border="1px solid"

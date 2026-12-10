@@ -60,8 +60,8 @@ export const DomainCard = ({
             direction="column"
             align="center"
             justify="center"
-            w="40"
-            h="40"
+            w="48"
+            h="48"
             bg={
               isHovered
                 ? "rgba(255, 255, 255, 0.15)"
@@ -125,6 +125,13 @@ export const DomainCard = ({
             <Text
               color={isGrayed ? "gray.500" : "whiteAlpha.700"}
               fontSize="sm"
+              lineHeight="short"
+              textAlign="center"
+              w="full"
+              maxW="full"
+              px="3"
+              whiteSpace="normal"
+              overflowWrap="anywhere"
               opacity={isHovered && !isGrayed ? 1 : 0}
               transform={
                 isHovered && !isGrayed ? "translateY(0)" : "translateY(10px)"
