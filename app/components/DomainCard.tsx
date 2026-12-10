@@ -60,8 +60,8 @@ export const DomainCard = ({
             direction="column"
             align="center"
             justify="center"
-            w="40"
-            h="40"
+            w="48"
+            h="48"
             bg={
               isHovered
                 ? "rgba(255, 255, 255, 0.15)"
