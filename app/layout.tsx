@@ -17,9 +17,7 @@ export default function RootLayout({
     <html lang="en" className={fonts.rubik.variable}>
       <body
         style={{
-          backgroundColor: "black",
-          backgroundImage: "url(/background.png)",
-          backgroundSize: "cover",
+          backgroundColor: "#000000",
         }}
       >
         <Providers>{children}</Providers>

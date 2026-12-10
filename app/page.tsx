@@ -58,7 +58,7 @@ export default function App() {
   <Flex
     w={["100%", "100%", "60%"]}
     h="100%"
-    bgImage="/background.png"
+    bg="transparent"
     bgSize="cover"
     bgPosition="center"
     alignItems="center"

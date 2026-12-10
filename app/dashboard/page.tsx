@@ -141,8 +141,8 @@ export default function Dashboard() {
   return (
     <><Box
       minH="100vh"
-      bg="black"
-      bgImage="url('/background.png')"
+      data-bg="ambient"
+      bg="transparent"
       bgSize="cover"
       bgPosition="center"
       position="relative"

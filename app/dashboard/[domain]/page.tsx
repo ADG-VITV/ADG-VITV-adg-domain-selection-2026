@@ -220,8 +220,8 @@ export default function DomainPage({ params }: { params: { domain: string } }) {
 
     <Box
       minH="100vh"
-      bg="black"
-      bgImage="/background.png"
+      data-bg="ambient"
+      bg="transparent"
       bgSize="cover"
       bgPosition="center"
       bgRepeat="no-repeat"

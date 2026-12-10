@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+:root {
+  --cursor-x: 50vw;
+  --cursor-y: 50vh;
+  --cursor-opacity: 0;
+  --parallax-x: 0px;
+  --parallax-y: 0px;
+}
+
 * {
   box-sizing: border-box;
   padding: 0;
@@ -10,4 +18,341 @@ html,
 body {
   max-width: 100vw;
   overflow-x: hidden;
+  background-color: #000000;
+}
+
+/* =========================================
+   Pure Black Background & Cursor Lighting
+   ========================================= */
+.adg-ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: #000000;
+}
+
+/* =========================================
+   ADG Dense Diagonal Watermark
+   ========================================= */
+.adg-watermark-parallax {
+  position: absolute;
+  inset: -45%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  user-select: none;
+  transform: translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0);
+  will-change: transform;
+}
+
+.adg-watermark-float {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: adgWatermarkFloat 28s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.adg-watermark-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 240vmax;
+  gap: clamp(0.75rem, 1.6vw, 1.5rem);
+  transform: rotate(-32deg);
+}
+
+.adg-watermark-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2rem, 4.2vw, 4.2rem);
+  font-family: var(--font-rubik), sans-serif;
+  font-weight: 800;
+  font-size: clamp(3rem, 6.8vw, 6.8rem);
+  line-height: 0.96;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.adg-watermark-row span {
+  display: inline-block;
+}
+
+.adg-watermark-row[data-tone="0"] span {
+  color: #252525;
+  opacity: 0.72;
+}
+
+.adg-watermark-row[data-tone="1"] span {
+  color: #2c2c2c;
+  opacity: 0.65;
+}
+
+.adg-watermark-row[data-tone="2"] span {
+  color: #333333;
+  opacity: 0.78;
+}
+
+.adg-watermark-offset-0 {
+  transform: translate3d(-8vw, 0, 0);
+}
+
+.adg-watermark-offset-1 {
+  transform: translate3d(5vw, 0, 0);
+}
+
+.adg-watermark-offset-2 {
+  transform: translate3d(-15vw, 0, 0);
+}
+
+.adg-watermark-offset-3 {
+  transform: translate3d(11vw, 0, 0);
+}
+
+@keyframes adgWatermarkFloat {
+  0% {
+    transform: translate3d(-8px, -6px, 0);
+  }
+  50% {
+    transform: translate3d(6px, 5px, 0);
+  }
+  100% {
+    transform: translate3d(-3px, 9px, 0);
+  }
+}
+
+.adg-cursor-spotlight {
+  position: absolute;
+  inset: 0;
+  opacity: var(--cursor-opacity, 0);
+  transition: opacity 0.35s ease;
+  background: radial-gradient(
+    420px circle at var(--cursor-x, 50vw) var(--cursor-y, 50vh),
+    rgba(255, 255, 255, 0.042),
+    rgba(167, 139, 250, 0.022) 38%,
+    transparent 68%
+  );
+}
+
+.adg-ambient-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 45%,
+    transparent 48%,
+    rgba(0, 0, 0, 0.65) 100%
+  );
+}
+
+/* =========================================
+   Custom Interactive Cursor (Desktop only)
+   ========================================= */
+@media (hover: hover) and (pointer: fine) {
+  body.adg-custom-cursor,
+  body.adg-custom-cursor * {
+    cursor: none !important;
+  }
+
+  body.adg-custom-cursor iframe {
+    cursor: auto !important;
+  }
+}
+
+.adg-cursor-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.adg-cursor-trail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 48px;
+  height: 48px;
+  margin-left: -24px;
+  margin-top: -24px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgba(139, 92, 246, 0.28) 0%,
+    rgba(56, 189, 248, 0.12) 45%,
+    transparent 72%
+  );
+  filter: blur(6px);
+  will-change: transform, opacity;
+  transition: opacity 0.25s ease;
+}
+
+.adg-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  margin-top: -17px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(191, 175, 250, 0.62);
+  background: rgba(124, 58, 237, 0.04);
+  box-shadow: 0 0 18px rgba(124, 58, 237, 0.22);
+  will-change: transform, opacity;
+  transition:
+    width 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    margin 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s ease,
+    background-color 0.22s ease,
+    box-shadow 0.22s ease,
+    opacity 0.2s ease;
+}
+
+.adg-cursor-ring[data-state="interactive"] {
+  width: 46px;
+  height: 46px;
+  margin-left: -23px;
+  margin-top: -23px;
+  border-color: rgba(167, 139, 250, 0.9);
+  background: rgba(124, 58, 237, 0.1);
+  box-shadow: 0 0 24px rgba(124, 58, 237, 0.38), 0 0 10px rgba(56, 189, 248, 0.2);
+}
+
+.adg-cursor-ring[data-state="card"] {
+  width: 50px;
+  height: 50px;
+  margin-left: -25px;
+  margin-top: -25px;
+  border-color: rgba(103, 232, 249, 0.78);
+  background: rgba(124, 58, 237, 0.08);
+  box-shadow: 0 0 28px rgba(139, 92, 246, 0.35), 0 0 12px rgba(56, 189, 248, 0.22);
+}
+
+.adg-cursor-ring[data-pressed="true"] {
+  width: 28px;
+  height: 28px;
+  margin-left: -14px;
+  margin-top: -14px;
+}
+
+.adg-cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  margin-top: -3px;
+  border-radius: 9999px;
+  background: #ede9fe;
+  box-shadow: 0 0 10px rgba(196, 181, 253, 0.9);
+  will-change: transform, opacity;
+  transition: opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.adg-cursor-dot[data-state="card"],
+.adg-cursor-dot[data-state="interactive"] {
+  background: #a5f3fc;
+}
+
+/* =========================================
+   Domain Card Cursor Glow & Magnetic Wrapper
+   ========================================= */
+.adg-domain-card-wrap {
+  --card-mouse-x: 50%;
+  --card-mouse-y: 50%;
+  --mag-x: 0px;
+  --mag-y: 0px;
+  transform: translate3d(var(--mag-x), var(--mag-y), 0);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.adg-domain-card-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  background: radial-gradient(
+    180px circle at var(--card-mouse-x) var(--card-mouse-y),
+    rgba(139, 92, 246, 0.2),
+    rgba(56, 189, 248, 0.08) 45%,
+    transparent 75%
+  );
+}
+
+.adg-domain-card-border {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  background: radial-gradient(
+    140px circle at var(--card-mouse-x) var(--card-mouse-y),
+    rgba(196, 181, 253, 0.85),
+    rgba(56, 189, 248, 0.5) 45%,
+    transparent 75%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .adg-domain-card-wrap[data-card-active="true"]:hover .adg-domain-card-glow,
+  .adg-domain-card-wrap[data-card-active="true"]:hover .adg-domain-card-border {
+    opacity: 1;
+  }
+}
+
+/* =========================================
+   Reduced Motion & Touch Safeguards
+   ========================================= */
+@media (prefers-reduced-motion: reduce) {
+  .adg-watermark-float {
+    animation: none !important;
+  }
+
+  .adg-watermark-parallax {
+    transform: none !important;
+  }
+
+  .adg-cursor-spotlight {
+    display: none !important;
+  }
+
+  .adg-domain-card-wrap {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .adg-domain-card-glow,
+  .adg-domain-card-border {
+    transition: none !important;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .adg-cursor-spotlight,
+  .adg-cursor-layer {
+    display: none !important;
+  }
+
+  .adg-watermark-parallax {
+    transform: none !important;
+  }
+
+  .adg-domain-card-wrap {
+    transform: none !important;
+  }
 }

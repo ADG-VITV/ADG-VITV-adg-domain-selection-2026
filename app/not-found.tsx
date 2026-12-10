@@ -20,8 +20,8 @@ export default function NotFound() {
     <Flex
       h="100vh"
       flexDir="column"
-      bg="black"
-      bgImage="/background.png"
+      bg="transparent"
+      data-bg="ambient"
       bgSize="cover"
     >
       <NavBar />

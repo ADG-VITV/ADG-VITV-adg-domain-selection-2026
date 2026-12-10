@@ -3,8 +3,8 @@ import { Flex, Heading, Image } from "@chakra-ui/react";
 export default function Error() {
   return (
     <Flex
-      bg="black"
-      bgImage="/background.png"
+      bg="transparent"
+      data-bg="ambient"
       bgSize="cover"
       h="100vh"
       w="100%"

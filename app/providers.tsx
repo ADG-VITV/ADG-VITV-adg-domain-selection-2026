@@ -27,11 +27,19 @@ const theme = extendTheme({
 
 import { ChakraProvider } from "@chakra-ui/react";
 import { AuthContextProvider } from "./context/AuthContext";
+import AmbientBackground from "./components/AmbientBackground";
+import CustomCursor from "./components/CustomCursor";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <AuthContextProvider>
-      <ChakraProvider theme={theme}>{children}</ChakraProvider>
+      <ChakraProvider theme={theme}>
+        <AmbientBackground />
+        <CustomCursor />
+        <div style={{ position: "relative", zIndex: 1, minHeight: "100vh" }}>
+          {children}
+        </div>
+      </ChakraProvider>
     </AuthContextProvider>
   );
 }
