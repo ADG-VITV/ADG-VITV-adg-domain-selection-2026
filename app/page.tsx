@@ -46,7 +46,7 @@ export default function App() {
       playsInline
       style={{
         width: "100%",
-        height: "100%",
+        height: "105%",
         objectFit: "cover",
       }}
     >
