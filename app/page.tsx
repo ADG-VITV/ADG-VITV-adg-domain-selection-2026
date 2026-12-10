@@ -50,7 +50,7 @@ export default function App() {
         objectFit: "cover",
       }}
     >
-      <source src="https://res.cloudinary.com/deggcnmop/video/upload/f_auto,q_auto/adg_reel_grzyjn.mp4" type="video/mp4" />
+      <source src="https://res.cloudinary.com/jv9cbp1c/video/upload/v1796925800/recruit_video_3rd_draft.mp4" />
     </video>
   </Box>
 
