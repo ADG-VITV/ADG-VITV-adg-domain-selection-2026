@@ -125,6 +125,13 @@ export const DomainCard = ({
             <Text
               color={isGrayed ? "gray.500" : "whiteAlpha.700"}
               fontSize="sm"
+              lineHeight="short"
+              textAlign="center"
+              w="full"
+              maxW="full"
+              px="3"
+              whiteSpace="normal"
+              overflowWrap="anywhere"
               opacity={isHovered && !isGrayed ? 1 : 0}
               transform={
                 isHovered && !isGrayed ? "translateY(0)" : "translateY(10px)"

@@ -26,15 +26,11 @@ import { User } from "firebase/auth";
 import { getSubmittedTechnicalDomains, getSubmittedManagementDomains } from "@/lib/functions";
 
 const domainMapping = {
-  ios: "iOS",
   design: "Design",
-  android: "Android",
-  blockchain: "Blockchain",
   ml: "Machine Learning",
   web: "Web Development",
-  editorial: "Editorial",
-  events: "Events",
-  finance: "Finance",
+  video_editing: "Video Editing",
+  management: "Management",
 
 }
 const getSubmissions = async (

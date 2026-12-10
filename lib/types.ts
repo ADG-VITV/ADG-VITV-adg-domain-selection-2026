@@ -8,19 +8,15 @@ export interface IAuthContext {
 
 export enum Domain {
   web = "web",
-  ios = "ios",
   python = "python",
   ml = "ml",
-  blockchain = "blockchain",
   design = "design",
-  motion_graphics = "motion_graphics",
+  video_editing = "video_editing",
   management ='management',
-  pnm ='pnm',
 }
 
 export enum ManagementDomain {
   management = "management",
-  pnm = "pnm",
 }
 
 export type IDomainIcons = {
