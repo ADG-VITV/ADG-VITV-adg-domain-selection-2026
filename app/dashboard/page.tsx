@@ -4,6 +4,7 @@ import {
   Flex,
   Heading,
   Box,
+  Text,
   useColorModeValue,
 } from "@chakra-ui/react";
 import { UserAuth } from "../context/AuthContext";
@@ -154,8 +155,21 @@ export default function Dashboard() {
             bgGradient="linear(to-r, #fff, #a8b2d1)"
             bgClip="text"
           >
-            Step 1 : Choose a Technical Domain
+            Step 1 : Choose a Specialization Domain
           </Heading>
+
+          <Text
+            color="whiteAlpha.800"
+            textAlign="left"
+            fontSize={{ base: "sm", md: "md" }}
+            maxW="3xl"
+            mx="auto"
+            mb="6"
+          >
+            Choose one domain from the Specialization Domains below and complete its
+            task. Your submission will only be counted after the task is
+            completed and submitted.
+          </Text>
 
           <Flex
             gap="6"
@@ -195,8 +209,33 @@ export default function Dashboard() {
             bgGradient="linear(to-r, #fff, #a8b2d1)"
             bgClip="text"
           >
-            Step 2 : Choose a Management Domain
+            Step 2 : Complete the Mandatory Management Task
           </Heading>
+
+          <Text
+            color="whiteAlpha.800"
+            textAlign="left"
+            fontSize={{ base: "sm", md: "md" }}
+            maxW="3xl"
+            mx="auto"
+            mb="6"
+          >
+            The Management task is mandatory. Complete and submit it along
+            with one Specialization Domain task for your submissions to count.
+          </Text>
+
+          <Text
+            textAlign="left"
+            fontSize="sm"
+            fontWeight="bold"
+            color={hasMarketingSubmission ? "green.300" : "orange.300"}
+            maxW="3xl"
+            mx="auto"
+            mb="6"
+          >
+            Management task status: {hasMarketingSubmission ? "Submitted" : "Required · Not submitted"}
+          </Text>
+
           <Flex
             gap="6"
             flexWrap="wrap"
