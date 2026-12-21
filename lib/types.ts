@@ -19,6 +19,12 @@ export enum ManagementDomain {
   management = "management",
 }
 
+export interface IAssignmentProject {
+  link: string;
+  description: string;
+  toolsUsed: string;
+}
+
 export type IDomainIcons = {
   [key in Domain]?: any;
 };

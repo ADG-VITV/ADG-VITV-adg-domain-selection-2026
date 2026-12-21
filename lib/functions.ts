@@ -9,7 +9,8 @@ import {
   ITestStatus,
   ManagementDomain,
 } from "./types";
-import { child, ref, get, set } from "firebase/database";
+import { child, ref, get, set, runTransaction } from "firebase/database";
+import { IAssignmentProject } from "./types";
 
 const dbRef = ref(database);
 
@@ -71,26 +72,30 @@ export async function isSubmissionOpen(): Promise<boolean> {
 export async function submitAssignmentLink(
   user: User,
   domain: Domain,
-  link: string
-): Promise<boolean> {
-  try {
-    const allowed = await isSubmissionOpen();
+  submission: string | IAssignmentProject[]
+): Promise<"submitted" | "closed" | "already_submitted"> {
+  const allowed = await isSubmissionOpen();
 
-    if (!allowed) {
-      console.log("Submission blocked: deadline passed");
-      return false;
+  if (!allowed) return "closed";
+
+  const projects =
+    typeof submission === "string" ? undefined : submission;
+  const assignmentLink =
+    typeof submission === "string" ? submission : submission[0].link;
+  const submissionData = {
+    assignmentLink,
+    ...(projects ? { projects } : {}),
+  };
+
+  const result = await runTransaction(
+    ref(database, `users/${user.uid}/responses/technicalDomain`),
+    (currentDomains) => {
+      if (currentDomains !== null) return;
+      return { [domain]: submissionData };
     }
+  );
 
-    await writeDataToDatabase(
-      `users/${user.uid}/responses/technicalDomain/${domain}/assignmentLink`,
-      link
-    );
-
-    return true;
-  } catch (err) {
-    console.error(err);
-    return false;
-  }
+  return result.committed ? "submitted" : "already_submitted";
 }
 
 /* =========================
