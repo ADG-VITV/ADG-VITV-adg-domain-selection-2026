@@ -25,7 +25,7 @@ import { DomainCard, DomainInfo } from "../components/DomainCard";
 import Footer from "../components/Footer";
 
 const toLowerCaseLabel = (label: Domain): Domain =>
-  label.toLowerCase() as Domain;
+  label.toLowerCase().replace(/\s+/g, "_") as Domain;
 
 const getSubmissions = async (
   user: User,
@@ -99,9 +99,6 @@ export default function Dashboard() {
       tech: "Animation, Video Editing",
       color: "linear(to-r, #6a11cb, #2575fc)",
     },
-  ];
-
-  const marketingDomain: DomainInfo[] = [ 
     {
       icon: MdManageAccounts,
       label: "Management" as Domain,
@@ -110,14 +107,7 @@ export default function Dashboard() {
     },
   ];
 
-  const hasTechnicalSubmission = domains.some((domain) =>
-    domainsToBeGrayed.includes(toLowerCaseLabel(domain.label))
-  );
-
-  // Check if any marketing domain is submitted
-  const hasMarketingSubmission = marketingDomain.some((domain) =>
-    domainsToBeGrayed.includes(toLowerCaseLabel(domain.label))
-  );
+  const hasAnySubmission = domainsToBeGrayed.length > 0;
   return (
     <><Box
       minH="100vh"
@@ -155,20 +145,20 @@ export default function Dashboard() {
             bgGradient="linear(to-r, #fff, #a8b2d1)"
             bgClip="text"
           >
-            Step 1 : Choose a Specialization Domain
+            Choose a Specialization Domain
           </Heading>
 
           <Text
             color="whiteAlpha.800"
             textAlign="left"
-            fontSize={{ base: "sm", md: "md" }}
+            fontSize={{ base: "sm", md: "lg" }}
             maxW="3xl"
             mx="auto"
             mb="6"
           >
-            Choose one domain from the Specialization Domains below and complete its
-            task. Your submission will only be counted after the task is
-            completed and submitted.
+            Choose one domain below and complete its task. Only one domain
+            application is allowed; after submitting, other domain tasks will
+            no longer be available.
           </Text>
 
           <Flex
@@ -182,7 +172,8 @@ export default function Dashboard() {
                   key={index}
                   {...domain}
                   index={index}
-                  isGrayed={domainsToBeGrayed.includes(
+                  isLocked={hasAnySubmission}
+                  isSubmitted={domainsToBeGrayed.includes(
                     toLowerCaseLabel(domain.label)
                   )}
                   setHovered={setHoveredDomain}
@@ -193,70 +184,6 @@ export default function Dashboard() {
           </Flex>
         </MotionBox>
 
-        <MotionBox
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          mb={{ base: "12", md: "16" }}
-        >
-          <Heading
-            color={headingColor}
-            fontSize={{ base: "2xl", sm: "3xl", md: "4xl" }}
-            fontWeight="bold"
-            mb="6"
-            textAlign="center"
-            lineHeight="short"
-            bgGradient="linear(to-r, #fff, #a8b2d1)"
-            bgClip="text"
-          >
-            Step 2 : Complete the Mandatory Management Task
-          </Heading>
-
-          <Text
-            color="whiteAlpha.800"
-            textAlign="left"
-            fontSize={{ base: "sm", md: "md" }}
-            maxW="3xl"
-            mx="auto"
-            mb="6"
-          >
-            The Management task is mandatory. Complete and submit it along
-            with one Specialization Domain task for your submissions to count.
-          </Text>
-
-          <Text
-            textAlign="left"
-            fontSize="sm"
-            fontWeight="bold"
-            color={hasMarketingSubmission ? "green.300" : "orange.300"}
-            maxW="3xl"
-            mx="auto"
-            mb="6"
-          >
-            Management task status: {hasMarketingSubmission ? "Submitted" : "Required · Not submitted"}
-          </Text>
-
-          <Flex
-            gap="6"
-            flexWrap="wrap"
-            justifyContent="center"
-          >
-            <AnimatePresence>
-              {marketingDomain.map((domain, index) => (
-                <DomainCard
-                  key={domain.label}
-                  {...domain}
-                  index={index}
-                  isGrayed={domainsToBeGrayed.includes(
-                    toLowerCaseLabel(domain.label)
-                  )}
-                  setHovered={setHoveredDomain}
-                  isHovered={hoveredDomain === domain.label}
-                />
-              ))}
-            </AnimatePresence>
-          </Flex>
-        </MotionBox>
       </Box>
     </Box>
     <Footer />

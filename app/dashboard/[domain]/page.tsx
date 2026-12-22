@@ -1,121 +1,100 @@
 "use client";
+
 import Loader from "@/app/components/Loader";
 import NavBar from "@/app/components/NavBar";
-import TextInput from "@/app/components/TextInput";
 import { UserAuth } from "@/app/context/AuthContext";
-import useCheckTest from "@/app/hooks/useCheckTest";
-import { domainToName, domainToTaskLink } from "@/lib/data";
 import {
   getSubmittedTechnicalDomains,
   getSubmittedManagementDomains,
   submitAssignmentLink,
 } from "@/lib/functions";
-import { Domain } from "@/lib/types";
+import { Domain, IAssignmentProject } from "@/lib/types";
 import {
+  Badge,
+  Box,
   Button,
-  Flex,
+  Divider,
   FormControl,
   FormErrorMessage,
+  FormLabel,
+  Flex,
+  Heading,
+  HStack,
+  Icon,
+  Input,
   ListItem,
   OrderedList,
   Text,
-  useToast,
-  Box,
-  Heading,
-  Icon,
-  VStack,
-  Badge,
-  Divider,
-  useColorModeValue,
-  keyframes,
-  HStack,
+  Textarea,
   Tooltip,
+  VStack,
+  useToast,
 } from "@chakra-ui/react";
-import { FaGithub, FaGoogleDrive, FaLink, FaInfoCircle, FaCheckCircle, FaExclamationTriangle } from "react-icons/fa";
-import { User } from "firebase/auth";
 import { useRouter } from "next/navigation";
-import { Dispatch, SetStateAction, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { FaCheckCircle, FaExclamationTriangle, FaGithub, FaGoogleDrive, FaInfoCircle, FaLink } from "react-icons/fa";
 import { motion } from "framer-motion";
 
-const getSubmissions = async (
-  user: User,
-  setDomainsToBeGrayed: Dispatch<SetStateAction<"loading" | Domain[]>>
-) => {
-  const technicalDomains = await getSubmittedTechnicalDomains(user);
-  const managementDomains = await getSubmittedManagementDomains(user);
-  const allSubmittedDomains = [...technicalDomains, ...managementDomains];
-  setDomainsToBeGrayed(allSubmittedDomains);
-};
-
 const MotionBox = motion(Box);
-const MotionFlex = motion(Flex);
+const MAX_DESCRIPTION_WORDS = 60;
 
-const pulse = keyframes`
-  0% { box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.7); }
-  70% { box-shadow: 0 0 0 10px rgba(124, 58, 237, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(124, 58, 237, 0); }
-`;
+const countWords = (value: string) =>
+  value.trim().length === 0 ? 0 : value.trim().split(/\s+/).length;
+
+const getSubmissionPlatform = (domain: Domain) =>
+  domain === Domain.design || domain === Domain.video_editing
+    ? "Google Drive"
+    : "GitHub";
 
 export default function DomainPage({ params }: { params: { domain: string } }) {
   const { user } = UserAuth();
   const router = useRouter();
-  // console.log( domain);
+  const toast = useToast();
   const domain = decodeURIComponent(params.domain)
     .trim()
     .toLowerCase()
     .replace(/\s+/g, "_") as Domain;
-
-
-  const managementDomains = new Set(["management"]);
-  const technicalDomains = new Set(["python", "ml", "web", "design", "video_editing"]);
-
-  const domainToPlatform = (domain: string) => {
-    if (domain === "python") {
-      return "Google Drive or GitHub";
-    }
-    return managementDomains.has(domain) ? "Google Drive" : "GitHub";
-  };
-
-  const assignmentPlatform = domainToPlatform(domain);
-
-
+  const isManagement = domain === Domain.management;
+  const platform = getSubmissionPlatform(domain);
+  const isWordLimited = [Domain.web, Domain.python, Domain.ml].includes(domain);
   const [assignmentLink, setAssignmentLink] = useState("");
+  const [projects, setProjects] = useState<IAssignmentProject[]>([
+    { link: "", description: "", toolsUsed: "" },
+    { link: "", description: "", toolsUsed: "" },
+  ]);
+  const [domainsToBeGrayed, setDomainsToBeGrayed] = useState<Domain[] | "loading">("loading");
   const [submitLoading, setSubmitLoading] = useState(false);
-  const [domainsToBeGrayed, setDomainsToBeGrayed] = useState<
-    Domain[] | "loading"
-  >("loading");
-  const [linkError, setLinkError] = useState({ status: false, message: "" });
-  const toast = useToast();
-
-  // check for ongoing test
-  // const { testStatus } = useCheckTest();
-  // useEffect(() => {
-  //   if (
-  //     testStatus === "loading" ||
-  //     testStatus === null ||
-  //     testStatus.isTestCompleted
-  //   )
-  //     return;
-  //   if (testStatus.isGivingTest) router.push("/management/test");
-  //   else router.push("/dashboard");
-  // }, [testStatus]);
-
-  // useEffect(() => {
-  //   if (!(domain in Domain)) router.push("/dashboard");
-  // }, []);
+  const [formError, setFormError] = useState("");
 
   useEffect(() => {
-    if (user === null) router.push("/");
-    else if (user !== "loading") {
-      getSubmissions(user, setDomainsToBeGrayed);
+    if (user === null) {
+      router.push("/");
+      return;
     }
+    if (user === "loading") return;
+
+    let active = true;
+    const fetchSubmissions = async () => {
+      const technicalDomains = await getSubmittedTechnicalDomains(user);
+      const managementDomains = await getSubmittedManagementDomains(user);
+      if (active) setDomainsToBeGrayed([...technicalDomains, ...managementDomains]);
+    };
+    fetchSubmissions();
+
+    return () => {
+      active = false;
+    };
   }, [user, router]);
 
   useEffect(() => {
-    if (domainsToBeGrayed !== "loading" && domainsToBeGrayed.includes(domain)) {
+    if (!Object.values(Domain).includes(domain)) {
+      router.push("/dashboard");
+      return;
+    }
+    if (domainsToBeGrayed !== "loading" && domainsToBeGrayed.length > 0) {
       toast({
-        title: "Domain Already Submitted",
-        description: "You have already submitted a solution for this domain.",
+        title: "Application Already Submitted",
+        description: "You can submit an application for one domain only.",
         status: "warning",
         duration: 5000,
         isClosable: true,
@@ -125,45 +104,73 @@ export default function DomainPage({ params }: { params: { domain: string } }) {
     }
   }, [domainsToBeGrayed, domain, router, toast]);
 
-
-  console.log("Fetched Domains:", domainsToBeGrayed);
-  console.log("Current Domain:", domain);
-
-
-  const handleInputChange = (value: string) => {
-    if (linkError.status) setLinkError({ status: false, message: "" });
-    setAssignmentLink(value);
+  const updateProject = (
+    index: number,
+    field: keyof IAssignmentProject,
+    value: string
+  ) => {
+    setProjects((currentProjects) =>
+      currentProjects.map((project, projectIndex) =>
+        projectIndex === index ? { ...project, [field]: value } : project
+      )
+    );
+    setFormError("");
   };
 
-  const handleSubmitTask = async () => {
-    if (domainsToBeGrayed !== "loading" && domainsToBeGrayed.includes(domain)) {
+  const handleSubmit = async () => {
+    if (domainsToBeGrayed !== "loading" && domainsToBeGrayed.length > 0) {
       toast({
-        title: "Domain Already Submitted",
-        description: "You have already submitted a solution for this domain.",
+        title: "Application Already Submitted",
+        description: "You can submit an application for one domain only.",
         status: "warning",
         duration: 5000,
         isClosable: true,
         position: "top",
       });
+      router.push("/dashboard");
       return;
     }
-
-    if (assignmentLink.length === 0) {
-      setLinkError({
-        status: true,
-        message: `${assignmentPlatform} link is required.`,
-      });
-      return;
-    }
-
     if (user === null || user === "loading") return;
 
+    if (isManagement) {
+      if (!assignmentLink.trim()) {
+        setFormError(`${platform} link is required.`);
+        return;
+      }
+    } else {
+      for (let index = 0; index < projects.length; index += 1) {
+        const project = projects[index];
+        if (!project.link.trim() || !project.description.trim() || !project.toolsUsed.trim()) {
+          setFormError(`Complete the link, description, and tools used for Project ${index + 1}.`);
+          return;
+        }
+        try {
+          new URL(project.link);
+        } catch {
+          setFormError(`Enter a valid ${platform} URL for Project ${index + 1}.`);
+          return;
+        }
+        if (isWordLimited && countWords(project.description) > MAX_DESCRIPTION_WORDS) {
+          setFormError(`Project ${index + 1} description must be ${MAX_DESCRIPTION_WORDS} words or fewer.`);
+          return;
+        }
+      }
+      if (projects[0].link.trim() === projects[1].link.trim()) {
+        setFormError("Please provide a different link for each project.");
+        return;
+      }
+    }
+
+    setFormError("");
     setSubmitLoading(true);
-
     try {
-      const success = await submitAssignmentLink(user, domain, assignmentLink);
+      const result = await submitAssignmentLink(
+        user,
+        domain,
+        isManagement ? assignmentLink.trim() : projects
+      );
 
-      if (!success) {
+      if (result === "closed") {
         toast({
           title: "Submission Closed",
           description: "The submission deadline has passed.",
@@ -172,292 +179,274 @@ export default function DomainPage({ params }: { params: { domain: string } }) {
           isClosable: true,
           position: "top",
         });
-        setSubmitLoading(false);
+        return;
+      }
+      if (result === "already_submitted") {
+        toast({
+          title: "Application Already Submitted",
+          description: "Only one domain application is allowed.",
+          status: "warning",
+          duration: 5000,
+          isClosable: true,
+          position: "top",
+        });
+        router.push("/dashboard");
         return;
       }
 
       toast({
         title: "Submission Successful",
-        description: `Your ${managementDomains.has(domain) ? "management" : "technical"
-          } domain solution has been submitted successfully.`,
+        description: `Your ${domain.replace("_", " ")} application has been submitted.`,
         status: "success",
         duration: 5000,
         isClosable: true,
         position: "top",
       });
-
       router.push("/dashboard");
-    } catch (err) {
+    } catch (error) {
+      console.error("Submission failed:", error);
       toast({
         title: "Submission Failed",
-        description: "There was an error submitting your solution. Please try again.",
+        description: "There was an error submitting your application. Please try again.",
         status: "error",
         duration: 5000,
         isClosable: true,
         position: "top",
       });
-      console.error(err);
+    } finally {
+      setSubmitLoading(false);
     }
-
-    setSubmitLoading(false);
   };
 
-  // return user === "loading" ||
-  //   user === null ||
-  //   !(domain in Domain) ||
-  //   domainsToBeGrayed === "loading" ||
-  //   domainsToBeGrayed.includes(domain) ||
-  //   testStatus === "loading" ||
-  //   (testStatus !== null && testStatus.isGivingTest) ? (
-  //   <Loader />
-  // ) : (
-
-  if (user === null) {
-    return <p>Error</p>
+  if (user === "loading" || user === null || domainsToBeGrayed === "loading") {
+    return <Loader />;
   }
-  return <>
 
-    <Box
-      minH="100vh"
-      bg="black"
-      bgImage="/background.png"
-      bgSize="cover"
-      bgPosition="center"
-      bgRepeat="no-repeat"
-      position="relative"
-      overflow="hidden"
-    >
+  const submitted = domainsToBeGrayed.length > 0;
+  if (submitted || !Object.values(Domain).includes(domain)) return <Loader />;
+
+  return (
+    <Box minH="100vh" data-bg="ambient" bg="transparent" position="relative">
       <NavBar />
-
-      {/* Animated background elements */}
       <MotionBox
-        position="absolute"
-        top="20%"
-        left="5%"
-        width="300px"
-        height="300px"
-        borderRadius="full"
-        bg="purple.500"
-        opacity="0.1"
-        filter="blur(80px)"
-        animate={{
-          x: [0, 30, 0],
-          y: [0, 20, 0],
-        }}
-        transition={{
-          duration: 8,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-      />
-
-      <MotionBox
-        position="absolute"
-        bottom="10%"
-        right="5%"
-        width="250px"
-        height="250px"
-        borderRadius="full"
-        bg="blue.400"
-        opacity="0.15"
-        filter="blur(60px)"
-        animate={{
-          x: [0, -20, 0],
-          y: [0, 30, 0],
-        }}
-        transition={{
-          duration: 10,
-          repeat: Infinity,
-          ease: "easeInOut",
-          delay: 1,
-        }}
-      />
-
-      <MotionFlex
-        direction={{ base: "column", lg: "row" }}
-        align="stretch"
-        w="full"
-        px={{ base: 4, sm: 6, lg: 8 }}
-        py={{ base: 4, lg: 8 }}
-        gap={{ base: 4, lg: 8 }}
-        maxW="1400px"
-        mx="auto"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        position="relative"
-        zIndex="1"
+        w="full"
+        maxW={isManagement ? "1400px" : "960px"}
+        px={{ base: 4, sm: 6, lg: 8 }}
+        py={{ base: 6, lg: 10 }}
+        mx="auto"
       >
-        {/* Left Section - Submission Form */}
-        <VStack
-          flex={{ base: "none", lg: "1" }}
-          w="full"
-          minW={0}
-          spacing={6}
-          align="stretch"
-          bg="rgba(13, 16, 27, 0.8)"
-          p={8}
-          pt={3}
-          borderRadius="2xl"
-          border="1px solid"
-          borderColor="whiteAlpha.200"
-          backdropFilter="blur(16px)"
-          boxShadow="0 4px 30px rgba(0, 0, 0, 0.3)"
-          position="relative"
-          overflow="hidden"
-        >
-          {/* Decorative element */}
-          <Box
-            position="absolute"
-            top="-20px"
-            right="-20px"
-            width="100px"
-            height="100px"
-            borderRadius="full"
-            bg="purple.500"
-            opacity="0.2"
-            zIndex="0"
-          />
-
-          <Flex align="center" gap={3} flexWrap="wrap">
-            <Badge
-              colorScheme={managementDomains.has(domain) ? "green" : "purple"}
-              px={3}
-              py={1}
-              borderRadius="full"
-              fontSize="sm"
+        {isManagement ? (
+          <Flex direction={{ base: "column", lg: "row" }} align="stretch" gap={{ base: 4, lg: 8 }}>
+            <VStack
+              flex="1"
+              minW={0}
+              align="stretch"
+              spacing={6}
+              bg="rgba(13, 16, 27, 0.88)"
+              p={{ base: 5, md: 8 }}
+              borderRadius="2xl"
+              border="1px solid"
+              borderColor="whiteAlpha.200"
+              backdropFilter="blur(16px)"
+              boxShadow="0 4px 30px rgba(0, 0, 0, 0.3)"
             >
-              {managementDomains.has(domain) ? "Management" : "Technical"}
-            </Badge>
-            <Heading color="white" size="lg" fontWeight="bold" minW={0}>
-              {domainToName[domain]} Task
-            </Heading>
-          </Flex>
-
-          <Divider borderColor="whiteAlpha.300" />
-
-          <Box>
-            <Heading size="sm" color="whiteAlpha.800" mb={4} fontWeight="medium">
-              Submission Guidelines
-            </Heading>
-            <OrderedList color="whiteAlpha.800" spacing={4} pl={4}>
-              <ListItem>
-                <Text>Review the task description carefully and ensure that you understand all the requirements.</Text>
-              </ListItem>
-              <ListItem>
-                <Text>{`Upload your solution to ${assignmentPlatform} and paste the link below.`}</Text>
-              </ListItem>
-              <ListItem>
-                <HStack spacing={2} align="flex-start">
-                  <Icon as={FaExclamationTriangle} color="yellow.300" mt={1} />
-                  <Text>
-                    <Text as="span" color="yellow.300" fontWeight="bold">
-                      Important:
-                    </Text>
-                    {" Make sure the link is accessible to evaluators. Only one submission is allowed."}
-                  </Text>
-                </HStack>
-              </ListItem>
-            </OrderedList>
-          </Box>
-
-          <FormControl isInvalid={linkError.status} mt={4}>
-            <Flex align="center" gap={2} mb={2}>
-              <Icon
-                as={assignmentPlatform.includes("GitHub") ? FaGithub : FaGoogleDrive}
-                color="whiteAlpha.900"
-                fontSize="xl"
-              />
-              <Text color="whiteAlpha.900" fontWeight="500">
-                {`${assignmentPlatform} Link`}
-              </Text>
-              <Tooltip
-                label={`Paste your ${assignmentPlatform} link here. Make sure it's accessible to the evaluators.`}
-                placement="top"
+              <HStack flexWrap="wrap" spacing={3}>
+                <Badge colorScheme="green" px={3} py={1} borderRadius="full">Management</Badge>
+                <Heading color="white" size="lg">Management Task</Heading>
+              </HStack>
+              <Divider borderColor="whiteAlpha.300" />
+              <Box>
+                <Heading size="sm" color="whiteAlpha.900" mb={3}>Submission Guidelines</Heading>
+                <OrderedList color="whiteAlpha.800" spacing={3} pl={4}>
+                  <ListItem>Review the management task carefully and complete its requirements.</ListItem>
+                  <ListItem>Upload your solution to Google Drive and paste the link below.</ListItem>
+                  <ListItem>Write your name and registration number in the document provided in your Google Drive link. Without these details, we will be unable to evaluate your submission.</ListItem>
+                  <ListItem>Make sure the link is accessible to evaluators. Only one submission is allowed.</ListItem>
+                  <ListItem>Use of AI is strictly prohibited.</ListItem>
+                </OrderedList>
+              </Box>
+              <FormControl isInvalid={Boolean(formError)} isRequired>
+                <FormLabel color="whiteAlpha.900">
+                  <HStack spacing={2}>
+                    <Icon as={FaGoogleDrive} />
+                    <Text>Google Drive Link</Text>
+                    <Tooltip label="Make sure the link is accessible to evaluators." placement="top">
+                      <Box as="span" cursor="help"><Icon as={FaInfoCircle} color="whiteAlpha.600" /></Box>
+                    </Tooltip>
+                  </HStack>
+                </FormLabel>
+                <Input
+                  value={assignmentLink}
+                  onChange={(event) => {
+                    setAssignmentLink(event.target.value);
+                    setFormError("");
+                  }}
+                  color="white"
+                />
+                <FormErrorMessage>{formError}</FormErrorMessage>
+              </FormControl>
+              <Button
+                leftIcon={submitLoading ? undefined : <FaLink />}
+                colorScheme="purple"
+                isLoading={submitLoading}
+                loadingText="Submitting..."
+                onClick={handleSubmit}
+                size="lg"
+                w="full"
+                borderRadius="xl"
+                fontWeight="bold"
               >
-                <Box as="span" cursor="help">
-                  <Icon as={FaInfoCircle} color="whiteAlpha.600" />
-                </Box>
-              </Tooltip>
-            </Flex>
-            <TextInput handleInputChange={handleInputChange} />
-            <FormErrorMessage>{linkError.message}</FormErrorMessage>
-          </FormControl>
-
-          <Button
-            leftIcon={submitLoading ? undefined : <FaLink />}
-            colorScheme="purple"
-            isLoading={submitLoading}
-            loadingText="Submitting..."
-            onClick={handleSubmitTask}
-            size="lg"
+                Submit Solution
+              </Button>
+            </VStack>
+            <Box
+              flex="1.2"
+              minW={0}
+              minH="650px"
+              bg="rgba(13, 16, 27, 0.8)"
+              borderRadius="2xl"
+              border="1px solid"
+              borderColor="whiteAlpha.200"
+              overflow="hidden"
+              backdropFilter="blur(16px)"
+              boxShadow="0 4px 30px rgba(0, 0, 0, 0.3)"
+            >
+              <Flex
+                py={3}
+                px={5}
+                bg="rgba(0, 0, 0, 0.5)"
+                align="center"
+                justify="space-between"
+              >
+                <Text color="white" fontWeight="medium">Task Description</Text>
+                <HStack>
+                  <Icon as={FaCheckCircle} color="green.400" />
+                  <Text color="green.400" fontSize="sm">View</Text>
+                </HStack>
+              </Flex>
+              <iframe
+                title="Management task description"
+                src="/pdfs/Management.pdf"
+                width="100%"
+                height="650"
+                style={{ border: "none" }}
+              />
+            </Box>
+          </Flex>
+        ) : (
+          <VStack
             w="full"
-            mt={4}
-            borderRadius="xl"
-            fontWeight="bold"
-            boxShadow="0 4px 10px rgba(124, 58, 237, 0.3)"
-            _hover={{
-              transform: "translateY(-2px)",
-              boxShadow: "0 6px 15px rgba(124, 58, 237, 0.4)",
-            }}
-            _active={{
-              transform: "translateY(0)",
-              boxShadow: "0 2px 5px rgba(124, 58, 237, 0.4)",
-            }}
-            transition="all 0.2s"
-            animation={!submitLoading ? `${pulse} 2s infinite` : undefined}
+            align="stretch"
+            spacing={6}
+            bg="rgba(13, 16, 27, 0.88)"
+            p={{ base: 5, md: 8 }}
+            borderRadius="2xl"
+            border="1px solid"
+            borderColor="whiteAlpha.200"
+            backdropFilter="blur(16px)"
+            boxShadow="0 4px 30px rgba(0, 0, 0, 0.3)"
           >
-            Submit Solution
-          </Button>
-        </VStack>
-
-        {/* Right Section - Task Description */}
-        <Box
-          flex={{ base: "none", lg: "1.2" }}
-          w="full"
-          minW={0}
-          minH="650px"
-          bg="rgba(13, 16, 27, 0.8)"
-          borderRadius="2xl"
-          border="1px solid"
-          borderColor="whiteAlpha.200"
-          overflow="hidden"
-          backdropFilter="blur(16px)"
-          boxShadow="0 4px 30px rgba(0, 0, 0, 0.3)"
-          position="relative"
-        >
-          <Box
-            position="absolute"
-            top="0"
-            left="0"
-            right="0"
-            py={3}
-            px={5}
-            bg="rgba(0, 0, 0, 0.5)"
-            backdropFilter="blur(5px)"
-            zIndex="1"
-            display="flex"
-            alignItems="center"
-            justifyContent="space-between"
-          >
-            <Text color="white" fontWeight="medium">Task Description</Text>
-            <HStack>
-              <Icon as={FaCheckCircle} color="green.400" />
-              <Text color="green.400" fontSize="sm">View</Text>
+            <HStack flexWrap="wrap" spacing={3}>
+              <Badge colorScheme="purple" px={3} py={1} borderRadius="full">Technical</Badge>
+              <Heading color="white" size="lg">
+                {domain === Domain.ml ? "Machine Learning" : domain.replace("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase())} Task
+              </Heading>
             </HStack>
-          </Box>
-
-          <Box pt="50px" height="100%">
-            <iframe
-              src={domainToTaskLink[domain]}
-              width="100%"
-              height="100%"
-              style={{ minHeight: "600px", border: "none" }}
-              allow="autoplay"
-            />
-          </Box>
-        </Box>
-      </MotionFlex>
+            <Divider borderColor="whiteAlpha.300" />
+            <Box>
+              <Heading size="sm" color="whiteAlpha.900" mb={3}>Submission Guidelines</Heading>
+              <OrderedList color="whiteAlpha.800" spacing={3} pl={4}>
+                <ListItem>Submit two completed projects from this domain. Both projects must be from the same domain you selected.</ListItem>
+                <ListItem>{`Provide two ${platform} links, one for each project, and make sure evaluators can access them.`}</ListItem>
+                <ListItem>
+                  {isWordLimited
+                    ? "For each project, include a description of up to 60 words and list the technical tools you used."
+                    : "For each project, describe what you created and list the tools or techniques you used."}
+                </ListItem>
+                <ListItem>
+                  {isWordLimited
+                    ? "Include your name and registration number in the README.md file for each project. Without these details, we will be unable to evaluate your submission."
+                    : "Include your name and registration number in a PDF or document in each Google Drive submission. Without these details, we will be unable to evaluate your submission. Set access to anyone with the link so evaluators can view it."}
+                </ListItem>
+                <ListItem>
+                  <HStack spacing={2} align="flex-start">
+                    
+                    <Text color="yellow.200">Only one domain application can be submitted.</Text>
+                  </HStack>
+                </ListItem>
+              </OrderedList>
+            </Box>
+            <VStack align="stretch" spacing={6}>
+              {projects.map((project, index) => (
+                <Box key={index} p={{ base: 4, md: 6 }} border="1px solid" borderColor="whiteAlpha.300" borderRadius="xl">
+                  <Heading size="sm" color="white" mb={4}>Project {index + 1}</Heading>
+                  <VStack align="stretch" spacing={4}>
+                    <FormControl isRequired>
+                      <FormLabel color="whiteAlpha.900">
+                        <HStack spacing={2}>
+                          <Icon as={platform === "GitHub" ? FaGithub : FaGoogleDrive} />
+                          <Text>{platform} Link</Text>
+                          <Tooltip label={`Paste the ${platform} link for Project ${index + 1} and ensure it is accessible.`} placement="top">
+                            <Box as="span" cursor="help"><Icon as={FaInfoCircle} color="whiteAlpha.600" /></Box>
+                          </Tooltip>
+                        </HStack>
+                      </FormLabel>
+                      <Input
+                        type="url"
+                        value={project.link}
+                        onChange={(event) => updateProject(index, "link", event.target.value)}
+                        color="white"
+                      />
+                    </FormControl>
+                    <FormControl isRequired>
+                      <FormLabel color="whiteAlpha.900">
+                        Project description {isWordLimited && `(up to ${MAX_DESCRIPTION_WORDS} words)`}
+                      </FormLabel>
+                      <Textarea
+                        value={project.description}
+                        onChange={(event) => updateProject(index, "description", event.target.value)}
+                        color="white"
+                        minH="110px"
+                      />
+                      {isWordLimited && (
+                        <Text color={countWords(project.description) > MAX_DESCRIPTION_WORDS ? "red.300" : "whiteAlpha.600"} fontSize="sm" mt={1}>
+                          {countWords(project.description)}/{MAX_DESCRIPTION_WORDS} words
+                        </Text>
+                      )}
+                    </FormControl>
+                    <FormControl isRequired>
+                      <FormLabel color="whiteAlpha.900">Technical tools used</FormLabel>
+                      <Input
+                        value={project.toolsUsed}
+                        onChange={(event) => updateProject(index, "toolsUsed", event.target.value)}
+                        color="white"
+                        placeholder="List the tools, frameworks, or techniques used"
+                      />
+                    </FormControl>
+                  </VStack>
+                </Box>
+              ))}
+            </VStack>
+            {formError && <Text role="alert" color="red.300">{formError}</Text>}
+            <Button
+              leftIcon={submitLoading ? undefined : <FaLink />}
+              colorScheme="purple"
+              isLoading={submitLoading}
+              loadingText="Submitting..."
+              onClick={handleSubmit}
+              size="lg"
+              w="full"
+              borderRadius="xl"
+              fontWeight="bold"
+            >
+              Submit Application
+            </Button>
+          </VStack>
+        )}
+      </MotionBox>
     </Box>
-  </>
+  );
 }
