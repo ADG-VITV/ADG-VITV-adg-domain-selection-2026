@@ -40,7 +40,7 @@ export const AuthContextProvider = ({ children }: { children: any }) => {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      if (currentUser?.email?.endsWith("@gmail.com")) {
+      if (currentUser?.email?.endsWith("@vitstudent.ac.in")) {
         setUser(currentUser);
       } else {
         setUser(null);
